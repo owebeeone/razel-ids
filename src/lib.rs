@@ -4,6 +4,9 @@
 /// A label-set fingerprint — shows the (allowed) edge down to the generic spine.
 pub type Fingerprint = razel_core::Digest;
 
+/// The PATH-TYPES row's logical path/root vocabulary (ContractManifest: Trait path).
+pub mod path;
+
 // ──────────────── Identities — apparent vs canonical NEVER conflated (path-types REQ-005) ────────────────
 /// An apparent repo name as written in a label. It deliberately does **not** convert to `RepoId`:
 /// resolution to canonical requires a RepositoryMapping value (the conflation that bit v3).
@@ -33,6 +36,21 @@ pub struct TargetName(pub String);
 pub struct Label { pub package: PackageId, pub name: TargetName }
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
 pub struct Mnemonic(pub String);
+
+/// A CONFIGURATION identity — the one keyed configuration dimension of the analysis/toolchain keys
+/// (ADR-0010 + the toolchain-key lockdown, decision C: the target platform is DERIVED from the
+/// configuration, never a peer key field). v1: an opaque string; the real configuration value grows
+/// behind this newtype additively (no key change).
+#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
+pub struct ConfigId(pub String);
+impl ConfigId {
+    /// Canonical length-framed encoding (u64 BE length + bytes), appended into `b` so callers can frame
+    /// around it — the one codec helper every key embedding a `ConfigId` delegates to (no local drift).
+    pub fn encode_into(&self, b: &mut Vec<u8>) {
+        b.extend_from_slice(&(self.0.len() as u64).to_be_bytes());
+        b.extend_from_slice(self.0.as_bytes());
+    }
+}
 
 // ──────────────── Logical/build paths (exec-root-relative etc.) — NOT host paths ────────────────
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]

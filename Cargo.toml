@@ -7,3 +7,14 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 razel-core = { path = "../razel-core", version = "0.1.0" }
+
+[features]
+# CORE-row passthroughs: the core conformance suite lives HERE (it needs the build-id vocabulary that was
+# split out of razel-core), but the mutants live in razel-core — forward so
+# `cargo test -p razel-ids --features <mutant> --test core_conformance` reaches them
+# (the razel-engine → razel-engine-api passthrough precedent). Never enable in a real build.
+mutant_absorbing_unknown_api = ["razel-core/mutant_absorbing_unknown_api"]
+mutant_policy_unshareable_not_inverse = ["razel-core/mutant_policy_unshareable_not_inverse"]
+# PATH-TYPES-row mutants (razel-ids owns the logical path vocabulary — src/path.rs).
+mutant_path_allow_dotdot = []            # PathFragment::parse accepts up-level `..` segments
+mutant_path_encode_nondeterministic = [] # the canonical encoding gains a process-varying salt
