@@ -1,0 +1,14 @@
+# razel-ids/BUILD.bazel — razel building its OWN id/path-types crate (part of razel-daemon's fat closure).
+# Direct dep: razel-core (its source `use razel_core::…`). Multi-file with a NESTED module dir (src/path/mock.rs).
+load("//rules/rust:rust.bzl", "rust_library")
+
+rust_library(
+    name = "razel_ids",
+    srcs = [
+        "src/lib.rs",  # crate root (listed first)
+        "src/path.rs",
+        "src/path/mock.rs",
+    ],
+    deps = ["//razel-core:razel_core"],
+    visibility = ["//visibility:public"],  # consumed cross-package (source, load, package, analysis, action, toolchain, host)
+)
